@@ -1,24 +1,59 @@
 # Pharmacy POS System
 
-An offline-first desktop application for pharmacy sales and inventory management, built for Windows 10/11. Designed for small to medium-sized pharmacies, the system provides fast, reliable, and local-only operations using Tauri (Rust), React, and SQLite.
+**Offline-first. Local-only. Built to last.**
 
-## Core Modules
+A pharmacy doesn't stop when the internet goes down. Neither should its software. This system runs entirely on Windows, stores everything in a single SQLite file, and never phones home. When the power comes back, your data is exactly where you left it.
 
-- **POS Module**  
-  Fast checkout process with barcode scanning, cart management, cash-only payments, and receipt printing.
+## Module Architecture
 
-- **Inventory Module**  
-  Product management with stock tracking, low-stock alerts, expiry monitoring, and restock adjustments.
+```
+┌────────────────────────────────────────────────────────────────────────┐
+│                         PHARMACY POS SYSTEM                            │
+├────────────────────────────────────────────────────────────────────────┤
+│                                                                        │
+│  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐  ┌─────────────┐    │
+│  │             │  │             │  │             │  │             │    │
+│  │     POS     │  │  INVENTORY  │  │   REPORTS   │  │    USERS    │    │
+│  │             │  │             │  │             │  │             │    │
+│  │  ─────────  │  │  ─────────  │  │  ─────────  │  │  ─────────  │    │
+│  │  Barcode    │  │  Products   │  │  Daily      │  │  Auth       │    │
+│  │  Cart       │  │  Stock      │  │  Monthly    │  │  Roles      │    │
+│  │  Checkout   │  │  Expiry     │  │  Export     │  │  Permissions│    │
+│  │  Receipt    │  │  Alerts     │  │  History    │  │  Sessions   │    │
+│  │             │  │             │  │             │  │             │    │
+│  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘  └──────┬──────┘    │
+│         │                │                │                │           │
+│         └────────────────┴────────────────┴────────────────┘           │
+│                                   │                                    │
+│                          ┌────────┴────────┐                           │
+│                          │                 │                           │
+│                          │     SYSTEM      │                           │
+│                          │                 │                           │
+│                          │  ─────────────  │                           │
+│                          │  Backup/Restore │                           │
+│                          │  Printer Config │                           │
+│                          │  Settings       │                           │
+│                          │  Database       │                           │
+│                          │                 │                           │
+│                          └─────────────────┘                           │
+│                                                                        │
+└────────────────────────────────────────────────────────────────────────┘
+```
 
-- **Reporting Module**  
-  Sales and inventory reports, transaction history, and CSV/PDF export.
+| Module | Purpose |
+|--------|---------|
+| **POS** | Scan, sell, print receipt. The fundamentals, done right. |
+| **Inventory** | Track stock, catch expiries, know when to reorder. |
+| **Reports** | See what sold, when, and to whom. Export when needed. |
+| **Users** | Admin runs the show. Cashiers run the register. Simple roles, clear boundaries. |
+| **System** | Backup your data. Configure your printer. No cloud required. |
 
-- **User Management Module**  
-  Local authentication with Admin and Cashier roles, permissions control, and password security.
+### The Stack Philosophy
 
-- **System Management Module**  
-  Backup/restore tools, printer configuration, receipt customization, and offline-first settings.
+React for the interface. Rust for the engine. SQLite for the truth. Tauri holds it together.
+
+No microservices. No containers. No Kubernetes. Just one executable that does its job.
 
 ---
 
-**This project is currently in active development. More features, documentation, and improvements will be added as the system evolves.**
+*This system is deliberately simple. Not because we couldn't make it complex, but because we chose not to. Complexity is not a badge of honor. The best architecture is the one that disappears—where the pharmacist sees only the sale, the stock, the customer in front of them. Everything else is noise.*

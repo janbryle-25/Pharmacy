@@ -19,10 +19,10 @@ This directory contains the full set of project documentation for the Pharmacy P
 
 ### 03 - Development Technical specifications and implementation details
 
-- System Architecture - Technical design overview _(Pending)_
+- [System Architecture](./03-development-phase/technical-specifications/system-architecture/SYSTEM-ARCHITECTURE.md) - Technical design overview (MDDA)
 - Entity Relationship Diagram - Database structure _(Pending)_
 - UI Wireframes - Interface mockups _(Pending)_
-- Test Plan - Testing strategy and cases _(Pending)_
+- [Test Plan](./03-development-phase/technical-specifications/test-plan/TEST-PLAN.md) - Testing strategy and cases (IEEE 829 compliant)
 
 ### 04 - Deployment Covers release procedures and production environment setup
 
