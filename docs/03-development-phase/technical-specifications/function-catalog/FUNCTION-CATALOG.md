@@ -14,7 +14,27 @@
 
 ---
 
+## Quick Navigation by Role
+
+| Developer Role | Layer | Go To |
+|:---------------|:------|:------|
+| **React/TypeScript Developer** | 🟦 Frontend | [Frontend Functions](#-frontend-functions-typescript) |
+| **Rust/Tauri Developer** | 🟧 Backend | [Backend Functions](#-backend-functions-rust) |
+| **Full-Stack Developer** | 🟪 Bridge | [Cross-Layer Functions](#-cross-layer-functions-ipc-bridge) |
+
+---
+
 ## Table of Contents
+
+### By Layer (Recommended)
+
+| Layer | Section | Functions |
+|:-----:|:--------|:---------:|
+| 🟦 | [Frontend Functions (TypeScript)](#-frontend-functions-typescript) | 81 |
+| 🟧 | [Backend Functions (Rust)](#-backend-functions-rust) | 135 |
+| 🟪 | [Cross-Layer Functions (IPC Bridge)](#-cross-layer-functions-ipc-bridge) | 46 |
+
+### By Development Phase
 
 | Phase | Section | Functions |
 |:-----:|:--------|:---------:|
@@ -56,6 +76,14 @@
 | Done | Completed and tested |
 | Blocked | Waiting on dependency |
 
+### Layer Indicators
+
+| Icon | Layer | Description | Implemented In |
+|:----:|:------|:------------|:---------------|
+| 🟦 | Frontend | TypeScript only - runs in React/browser | `src/` TypeScript files |
+| 🟧 | Backend | Rust only - Tauri commands | `src-tauri/` Rust files |
+| 🟪 | Bridge | TypeScript invokes Rust via IPC | Both layers |
+
 ### Tauri Command Naming Convention
 
 All functions that interact with the Rust backend use Tauri's IPC invoke system. The naming convention is:
@@ -79,6 +107,610 @@ All functions that interact with the Rust backend use Tauri's IPC invoke system.
 - Database operations: `get_products`, `create_sale`, `update_stock`
 - Hardware: `detect_printers`, `print_receipt`, `detect_barcode_scanner`
 - System: `backup_database`, `restore_backup`, `get_system_status`
+
+---
+
+## 🟦 Frontend Functions (TypeScript)
+
+**Total: 81 functions** - Pure TypeScript, no Tauri invoke calls
+
+These functions run entirely in the browser/React layer. Use directly in components.
+
+### Validators (5 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F0.2.02 | `isValidBarcode(value)` | Validates barcode format: EAN-13, EAN-8, or UPC-A with checksum |
+| F0.2.03 | `isValidPrice(value)` | Validates price is positive number with max 2 decimal places |
+| F0.2.04 | `isValidQuantity(value)` | Validates quantity is positive integer (1-99999) |
+| F0.2.05 | `isRequired(value)` | Checks value is not null, undefined, or empty string |
+| F0.2.09 | `isValidEmail(value)` | Validates email format using RFC 5322 regex pattern |
+
+### Formatters (4 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F0.2.06 | `formatCurrency(amount)` | Formats number as Philippine Peso (₱1,234.50) |
+| F0.2.07 | `formatDate(date)` | Formats Date object as 'MM/DD/YYYY' string |
+| F0.2.08 | `formatDateTime(datetime)` | Formats Date as 'MM/DD/YYYY hh:mm AM/PM' |
+| F0.2.10 | `formatQuantity(qty)` | Formats integer quantity with thousand separators |
+
+### Notifications (5 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F0.3.01 | `showError(message)` | Displays red error toast, auto-dismisses after 5 seconds |
+| F0.3.02 | `showSuccess(message)` | Displays green success toast, auto-dismisses after 3 seconds |
+| F0.3.03 | `showWarning(message)` | Displays yellow warning toast, auto-dismisses after 4 seconds |
+| F0.3.04 | `showConfirm(message)` | Displays modal dialog with Yes/No buttons, returns Promise<boolean> |
+| F0.3.05 | `dismissNotification()` | Manually closes current toast notification |
+
+### Error Display (2 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F0.4.03 | `handleValidationError(field, msg)` | Displays inline validation error below form field |
+| F0.4.05 | `displayErrorNotification(msg)` | Shows error notification with retry option |
+
+### Cart State Management (9 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F3.2.01 | `addToCart(productId, qty)` | Adds product to cart with specified quantity |
+| F3.2.02 | `getCart()` | Returns current cart state array of CartItem objects |
+| F3.2.03 | `getCartTotal()` | Calculates cart total: subtotal, tax, total |
+| F3.2.04 | `updateCartItem(itemId, qty)` | Changes quantity of cart item |
+| F3.2.05 | `removeFromCart(itemId)` | Removes single item from cart |
+| F3.2.06 | `clearCart()` | Removes all items from cart |
+| F3.2.07 | `validateCart()` | Pre-checkout validation: stock, expiry, prices |
+| F3.2.09 | `preventNegativeQuantity(qty)` | Guards against negative quantities in cart |
+| F3.2.10 | `checkStockThreshold(productId)` | Checks if sale will bring stock below minimum |
+
+### Authorization UI (15 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F1.5.01 | `getRole(userId)` | Returns user's role string: 'admin' or 'cashier' |
+| F1.5.02 | `isAdmin(userId)` | Shorthand check if user has admin role |
+| F1.5.03 | `hasPermission(userId, action)` | Checks if user's role grants permission for action |
+| F1.5.04 | `enforceRole(requiredRole)` | Guard that throws UnauthorizedError if lacking role |
+| F1.5.05 | `enforceRoleBasedAccess(role)` | HOC that renders children only if user has role |
+| F1.5.06 | `validateCommandPermission(cmd, userId)` | Validates user can execute Tauri command |
+| F1.5.07 | `getAdminPermissions()` | Returns full list of admin permissions |
+| F1.5.08 | `getCashierPermissions()` | Returns cashier permissions list |
+| F1.5.09 | `enforceMenuVisibility()` | Filters navigation menu items based on role |
+| F1.5.10 | `restrictAdminOnlyFeatures()` | Disables/hides UI elements requiring admin role |
+| F1.5.11 | `restrictStockAdjustments()` | Prevents cashiers from manual stock adjustments |
+| F1.5.12 | `restrictDeletion()` | Prevents cashiers from deleting records |
+| F1.5.13 | `restrictPriceEditing()` | Prevents cashiers from modifying product prices |
+| F1.5.14 | `restrictReportAccess()` | Limits cashier report access to own sales only |
+| F1.5.15 | `unlockAccount(username)` | Admin function to manually unlock locked account |
+
+### Session Checks (4 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F1.3.02 | `getSession()` | Retrieves current active session from local storage |
+| F1.3.05 | `isSessionValid()` | Checks if current session is valid and not expired |
+| F1.3.07 | `isSessionExpired()` | Compares session expiry with current timestamp |
+| F1.3.11 | `getSessionTimeout()` | Returns configured session timeout in minutes |
+
+### Alerts Display (2 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F2.3.04 | `showLowStockWarning(product)` | Displays yellow warning toast for low stock |
+| F2.4.09 | `showExpiryWarning(product, days)` | Displays orange warning during POS scan for expiring items |
+
+### Report Filters (5 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F6.3.01 | `selectDateRange()` | Opens date picker for report filtering |
+| F6.3.02 | `filterReportByCategory()` | Adds category filter to report query |
+| F6.3.03 | `filterReportByUser()` | Filters report by cashier or admin |
+| F6.3.04 | `sortReportResults()` | Applies column sorting to report data |
+| F6.4.07 | `selectExportFormat(format)` | Opens format selection dialog: CSV, PDF, Excel |
+
+### Receipt Format (3 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F4.2.05 | `formatReceipt()` | Applies formatting: center align header, right align prices |
+| F4.2.06 | `formatReceiptHeader()` | Formats header: store name, address, phone, transaction ID |
+| F4.2.07 | `formatReceiptFooter()` | Formats footer: thank you message, return policy |
+
+### Scanner UI (2 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F5.2.02 | `enableBarcodeScannerMode()` | Activates scanner input capture on POS screen |
+| F5.2.03 | `disableBarcodeScannerMode()` | Deactivates scanner capture when leaving POS |
+
+### Misc Helpers (6 functions)
+
+| ID | Function | Description |
+|:---|:---------|:------------|
+| F7.2.03 | `formatAuditLogDetails()` | Formats JSON details field for display |
+| F10.3.09 | `formatTimestamp(datetime)` | Formats datetime for log display |
+| F10.3.10 | `isValidCurrency(value)` | Validates currency value format |
+| F10.3.11 | `isRequiredFieldPresent(field)` | Checks if form field has value |
+| F10.3.12 | `isBoundaryValueValid(val, min, max)` | Range validation helper |
+| F10.3.13 | `formatPercentage(value)` | Formats decimal as percentage string |
+
+### Usage Example
+
+```typescript
+// Direct use in React components - no invoke needed
+const price = formatCurrency(1234.50);  // "₱1,234.50"
+const isValid = isValidBarcode("4806512345678");  // true
+showSuccess("Sale completed!");
+```
+
+---
+
+## 🟧 Backend Functions (Rust)
+
+**Total: 135 functions** - Rust `#[tauri::command]` implementations
+
+These functions are implemented in Rust and called via `invoke()`. They handle database, hardware, and system operations.
+
+### Database Core (10 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F0.1.01 | `initializeDatabase()` | `initialize_database` | Creates SQLite database file and schema on first launch |
+| F0.1.02 | `createDatabaseSchema()` | `create_database_schema` | Executes CREATE TABLE statements for all entities |
+| F0.1.03 | `runMigrations()` | `run_migrations` | Applies pending database migrations sequentially |
+| F0.1.04 | `openDatabaseConnection()` | `open_database_connection` | Opens SQLite connection pool with WAL mode |
+| F0.1.05 | `closeDatabaseConnection()` | `close_database_connection` | Gracefully closes all active connections |
+| F0.1.06 | `executeDatabaseQuery()` | `execute_database_query` | Executes parameterized SQL query |
+| F0.1.07 | `beginTransaction()` | `begin_transaction` | Starts ACID transaction for multi-statement ops |
+| F0.1.08 | `commitTransaction()` | `commit_transaction` | Commits all changes within transaction |
+| F0.1.09 | `rollbackTransaction()` | `rollback_transaction` | Reverts all changes within transaction |
+| F0.1.10 | `getConnectionStatus()` | `get_connection_status` | Returns current database connection state |
+
+### Password & Authentication (11 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F1.1.01 | `hashPassword(password)` | `hash_password` | Generates Argon2id hash with salt |
+| F1.1.02 | `validatePassword(plain, hash)` | `validate_password` | Compares plaintext against stored hash |
+| F1.1.03 | `validateCredentials()` | `validate_credentials` | Orchestrates login: fetch user, validate hash |
+| F1.1.04 | `requireMinimumPassword(len)` | `require_minimum_password` | Enforces password policy |
+| F1.2.01 | `login(username, password)` | `login` | Main authentication entry point |
+| F1.2.02 | `logout()` | `logout` | Ends current session, clears tokens |
+| F1.2.03 | `authenticateUser()` | `authenticate_user` | Low-level authentication logic |
+| F1.2.04 | `trackFailedLogin(username)` | `track_failed_login` | Increments failed_attempts counter |
+| F1.2.05 | `lockAccountAfterFailedAttempts()` | `lock_account_after_failed_attempts` | Locks account after 5 failures |
+| F1.2.06 | `resetAccountLockout()` | `reset_account_lockout` | Clears failed_attempts counter |
+| F1.2.07 | `isAccountLocked(username)` | `is_account_locked` | Checks if account is currently locked |
+
+### Session Database (7 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F1.3.01 | `createSession(userId)` | `create_session` | Creates new session record with token |
+| F1.3.03 | `generateSessionToken()` | `generate_session_token` | Generates 256-bit random token |
+| F1.3.04 | `validateSessionToken()` | `validate_session_token` | Verifies session exists and not expired |
+| F1.3.06 | `endSession()` | `end_session` | Deletes session from database |
+| F1.3.08 | `refreshSession()` | `refresh_session` | Extends session expiry by 8 hours |
+| F1.3.09 | `saveSessionToDatabase()` | `save_session_to_database` | Persists session state for crash recovery |
+| F1.3.10 | `restoreSessionOnRestart()` | `restore_session_on_restart` | Recovers session after app crash |
+
+### User CRUD (9 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F1.4.01 | `createUser(data)` | `create_user` | Creates new user account |
+| F1.4.02 | `getUser(id)` | `get_user` | Fetches single user by ID |
+| F1.4.03 | `getUsers()` | `get_users` | Returns array of all users |
+| F1.4.04 | `assignRole(id, role)` | `assign_role` | Updates user's role |
+| F1.4.05 | `updateUser(id, data)` | `update_user` | Updates user profile |
+| F1.4.06 | `deleteUser(id)` | `delete_user` | Permanently deletes user |
+| F1.4.07 | `changePassword(id, old, new)` | `change_password` | User self-service password change |
+| F1.4.08 | `resetPassword(id, new)` | `reset_password` | Admin password reset |
+| F1.4.09 | `deactivateUser(id)` | `deactivate_user` | Soft-disables user account |
+
+### Product CRUD (7 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F2.1.01 | `createProduct(data)` | `create_product` | Creates new product |
+| F2.1.02 | `getProduct(id)` | `get_product` | Fetches single product by ID |
+| F2.1.03 | `getProducts(filters?)` | `get_products` | Returns paginated product list |
+| F2.1.04 | `searchProducts(query)` | `search_products` | Full-text search across products |
+| F2.1.05 | `updateProduct(id, data)` | `update_product` | Updates product details |
+| F2.1.07 | `deleteProduct(id)` | `delete_product` | Permanently removes product |
+| F2.1.08 | `archiveProduct(id)` | `archive_product` | Soft-deletes product |
+
+### Stock Management (10 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F2.2.01 | `getStockLevel(productId)` | `get_stock_level` | Returns current stock quantity |
+| F2.2.02 | `adjustStock(id, qty, reason)` | `adjust_stock` | Creates stock adjustment record |
+| F2.2.03 | `setStock(id, qty)` | `set_stock` | Sets absolute stock quantity |
+| F2.2.04 | `increaseStock(id, qty, reason)` | `increase_stock` | Adds quantity to stock |
+| F2.2.05 | `checkAvailability(id, qty)` | `check_availability` | Verifies requested quantity available |
+| F2.2.06 | `decreaseStock(id, qty, reason)` | `decrease_stock` | Reduces stock quantity |
+| F2.2.07 | `reserveStock(id, qty)` | `reserve_stock` | Temporarily holds stock for sale |
+| F2.2.08 | `releaseReservation(id)` | `release_reservation` | Cancels stock reservation |
+| F2.2.09 | `correctStockVariance()` | `correct_stock_variance` | Reconciles physical vs system count |
+| F2.2.10 | `performStockCount()` | `perform_stock_count` | Initiates physical inventory process |
+
+### Expiry Tracking (8 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F2.4.01 | `recordExpiryDate(productId, date)` | `record_expiry_date` | Records batch expiry date |
+| F2.4.02 | `isExpired(productId)` | `is_expired` | Checks if any batch has passed expiry |
+| F2.4.03 | `preventSaleOfExpiredItems()` | `prevent_sale_of_expired_items` | Blocks expired products from cart |
+| F2.4.04 | `trackExpiryDates()` | `track_expiry_dates` | Background job scanning all products |
+| F2.4.05 | `isExpiringSoon(productId)` | `is_expiring_soon` | Checks if product expires within 30 days |
+| F2.4.06 | `getExpiringProducts(days)` | `get_expiring_products` | Returns products expiring within N days |
+| F2.4.07 | `getExpiredProducts()` | `get_expired_products` | Returns all expired stock |
+| F2.4.08 | `removeExpiredFromInventory(id)` | `remove_expired_from_inventory` | Deducts expired batch from stock |
+
+### Sales Processing (6 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F3.3.01 | `calculateTotal()` | `calculate_total` | Computes final sale amount |
+| F3.3.02 | `calculateChange(paid)` | `calculate_change` | Computes change due |
+| F3.3.04 | `processCashPayment(amount, paid)` | `process_cash_payment` | Records cash payment |
+| F3.3.06 | `completeSale(items, userId)` | `complete_sale` | Creates sale record in database |
+| F3.3.07 | `deductStock(items)` | `deduct_stock` | Bulk stock reduction for sold items |
+| F3.3.08 | `calculateTax()` | `calculate_tax` | Computes tax amount based on settings |
+
+### Session Recovery (5 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F3.4.01 | `saveCartSession()` | `save_cart_session` | Persists cart to database for recovery |
+| F3.4.02 | `getPendingSession()` | `get_pending_session` | Checks for abandoned cart |
+| F3.4.03 | `recoverSession(sessionId)` | `recover_session` | Restores cart from saved session |
+| F3.4.04 | `abandonSession()` | `abandon_session` | Discards saved cart session |
+| F3.4.05 | `discardSession(sessionId)` | `discard_session` | Deletes specific cart session |
+
+### Printer Hardware (8 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F4.1.01 | `detectPrinters()` | `detect_printers` | Scans for USB thermal printers |
+| F4.1.02 | `selectPrinter(deviceId)` | `select_printer` | Sets active printer by device ID |
+| F4.1.03 | `configureESCPOS()` | `configure_escpos` | Initializes ESC/POS command set |
+| F4.1.05 | `testPrinter()` | `test_printer` | Prints test page |
+| F4.1.06 | `testPrinterConnection()` | `test_printer_connection` | Lightweight connectivity check |
+| F4.1.07 | `getPrinterStatus()` | `get_printer_status` | Returns current printer state |
+| F4.1.08 | `validatePrinterConfig()` | `validate_printer_config` | Validates saved printer configuration |
+| F4.2.04 | `sendPrintCommand(receipt)` | `send_print_command` | Low-level print command |
+
+### Scanner Hardware (4 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F5.1.01 | `initializeBarcodeScanner()` | `initialize_barcode_scanner` | Sets up scanner input listener |
+| F5.1.02 | `detectBarcodeScanner()` | `detect_barcode_scanner` | Scans USB ports for scanners |
+| F5.1.05 | `getScannerStatus()` | `get_scanner_status` | Returns scanner state |
+| F5.1.06 | `calibrateBarcode()` | `calibrate_barcode` | Adjusts scanner settings |
+
+### Sales Reports (8 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F6.1.01 | `getDailySales(date)` | `get_daily_sales` | Returns sales summary for specific date |
+| F6.1.02 | `getMonthlySales(month, year)` | `get_monthly_sales` | Returns monthly sales summary |
+| F6.1.03 | `getTransactionCount(range)` | `get_transaction_count` | Returns number of transactions |
+| F6.1.04 | `getSalesTransactionLog(range)` | `get_sales_transaction_log` | Returns detailed transaction list |
+| F6.1.05 | `getTopProducts(limit, range)` | `get_top_products` | Returns best-selling products |
+| F6.1.06 | `getSalesByCategory(range)` | `get_sales_by_category` | Groups sales by product category |
+| F6.1.07 | `getAverageTransaction(range)` | `get_average_transaction` | Calculates mean transaction value |
+| F6.1.08 | `getSalesByTimeOfDay(range)` | `get_sales_by_time_of_day` | Groups transactions by hour |
+
+### Inventory Reports (9 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F6.2.01 | `getLowStockReport()` | `get_low_stock_report` | Returns products below threshold |
+| F6.2.02 | `getExpiryReport(days)` | `get_expiry_report` | Returns products expiring within N days |
+| F6.2.03 | `getExpiredItemsReport()` | `get_expired_items_report` | Returns all expired stock |
+| F6.2.04 | `generateExpiredItemsReport()` | `generate_expired_items_report` | Creates formatted expiry report |
+| F6.2.05 | `getFullInventory()` | `get_full_inventory` | Complete stock snapshot |
+| F6.2.06 | `getInventoryValue()` | `get_inventory_value` | Calculates total inventory value |
+| F6.2.07 | `getInventoryAdjustmentLog(range)` | `get_inventory_adjustment_log` | Returns stock adjustment history |
+| F6.2.08 | `getSlowMovingItems()` | `get_slow_moving_items` | Identifies low sales velocity products |
+| F6.2.09 | `getStockAgeReport()` | `get_stock_age_report` | Groups inventory by age |
+
+### Export (6 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F6.4.01 | `exportToCSV(data, filename)` | `export_to_csv` | Exports report data to CSV file |
+| F6.4.02 | `exportToPDF(data, filename)` | `export_to_pdf` | Generates PDF report |
+| F6.4.03 | `exportDailySalesAsCSV()` | `export_daily_sales_as_csv` | Quick export of daily sales |
+| F6.4.04 | `exportInventoryAsCSV()` | `export_inventory_as_csv` | Exports full inventory list |
+| F6.4.05 | `downloadExport(fileId)` | `download_export` | Triggers browser download |
+| F6.4.06 | `exportAuditLogsAsCSV()` | `export_audit_logs_as_csv` | Exports audit trail to CSV |
+
+### Audit Logging (11 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F7.1.01 | `createAuditEntry(action, details)` | `create_audit_entry` | Creates audit log record |
+| F7.1.02 | `getAuditLogs(filters?)` | `get_audit_logs` | Retrieves audit log entries |
+| F7.1.03 | `getLoginHistory(userId?)` | `get_login_history` | Returns login/logout events |
+| F7.1.04 | `getStockAdjustments(range)` | `get_stock_adjustments` | Returns inventory adjustment entries |
+| F7.1.05 | `getUserActivityLog(userId, range)` | `get_user_activity_log` | Returns all actions by user |
+| F7.1.06 | `archiveOldAuditLogs()` | `archive_old_audit_logs` | Moves old logs to archive |
+| F7.3.01 | `enableAuditLogging()` | `enable_audit_logging` | Activates audit logging system |
+| F7.3.02 | `logSystemEvent(type, details)` | `log_system_event` | Records system-level events |
+| F7.3.03 | `logApplicationStartup()` | `log_application_startup` | Creates entry on app launch |
+| F7.3.04 | `logApplicationShutdown()` | `log_application_shutdown` | Creates entry on app close |
+| F7.3.05 | `rotateLogFiles()` | `rotate_log_files` | Archives old log files |
+
+### Settings (12 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F8.1.01 | `loadSettings()` | `load_settings` | Reads all settings from database |
+| F8.1.02 | `getSettings()` | `get_settings` | Returns current settings object |
+| F8.1.03 | `updateSetting(key, value)` | `update_setting` | Updates single setting |
+| F8.1.05 | `setLowStockThreshold(value)` | `set_low_stock_threshold` | Updates global threshold |
+| F8.1.06 | `setSessionTimeout(minutes)` | `set_session_timeout` | Sets session timeout duration |
+| F8.2.01 | `getStoreProfile()` | `get_store_profile` | Returns store information |
+| F8.2.02 | `updateStoreProfile(data)` | `update_store_profile` | Updates store information |
+| F8.2.04 | `setReceiptHeader(text)` | `set_receipt_header` | Sets custom receipt header |
+| F8.2.05 | `setReceiptFooter(text)` | `set_receipt_footer` | Sets custom receipt footer |
+| F8.3.01 | `configurePrinterWidth(mm)` | `configure_printer_width` | Sets receipt paper width |
+| F8.3.02 | `setPrinterPageWidth(mm)` | `set_printer_page_width` | Alias for configurePrinterWidth |
+| F8.3.03 | `setPrintTimeout(ms)` | `set_print_timeout` | Sets max wait time for print job |
+
+### Backup & Restore (12 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F9.1.01 | `createBackup(destination)` | `create_backup` | Creates SQLite database backup |
+| F9.1.02 | `backupDatabase(destination)` | `backup_database` | Full backup with timestamp |
+| F9.1.03 | `exportDatabaseToUSB()` | `export_database_to_usb` | Copies backup to removable media |
+| F9.1.05 | `listBackups()` | `list_backups` | Scans backup directory |
+| F9.1.06 | `verifyBackupIntegrity(file)` | `verify_backup_integrity` | Validates backup file |
+| F9.1.07 | `deleteBackup(backupId)` | `delete_backup` | Removes backup file |
+| F9.1.08 | `deleteOldBackups(daysOld)` | `delete_old_backups` | Removes backups older than N days |
+| F9.2.01 | `restoreBackup(file)` | `restore_backup` | Restores database from backup |
+| F9.2.02 | `importDatabaseFromUSB()` | `import_database_from_usb` | Imports backup from USB |
+| F9.3.01 | `scheduleAutoBackup(interval)` | `schedule_auto_backup` | Sets automatic backup schedule |
+| F9.3.02 | `autoBackupOnSchedule()` | `auto_backup_on_schedule` | Background backup task |
+
+### Security (6 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F9.4.01 | `encryptSensitiveData()` | `encrypt_sensitive_data` | Ensures passwords are hashed |
+| F9.4.02 | `neverLogPasswords()` | `never_log_passwords` | Filters passwords from logging |
+| F9.4.03 | `validateInputData()` | `validate_input_data` | Sanitizes all database inputs |
+| F9.4.04 | `validateUserInput(input)` | `validate_user_input` | Strips HTML/script tags |
+| F9.4.05 | `securizeBackupFiles()` | `securize_backup_files` | Sets restrictive file permissions |
+| F9.4.06 | `setDatabaseFilePermissions()` | `set_database_file_permissions` | Restricts database file access |
+
+### Maintenance (26 functions)
+
+| ID | Function | Rust Command | Description |
+|:---|:---------|:-------------|:------------|
+| F10.1.01 | `getSystemStatus()` | `get_system_status` | Returns overall system health |
+| F10.1.02 | `getDatabaseStatus()` | `get_database_status` | Returns database connection state |
+| F10.1.03 | `getDatabaseFileSize()` | `get_database_file_size` | Returns SQLite file size |
+| F10.1.04 | `getSystemEventLog()` | `get_system_event_log` | Returns recent system events |
+| F10.1.05 | `getMemoryUsage()` | `get_memory_usage` | Returns app memory consumption |
+| F10.1.06 | `checkDiskSpace()` | `check_disk_space` | Returns available disk space |
+| F10.1.07 | `monitorApplicationHealth()` | `monitor_application_health` | Background health tracking |
+| F10.1.08 | `generateSystemReport()` | `generate_system_report` | Creates diagnostic report |
+| F10.2.01 | `repairDatabase()` | `repair_database` | Attempts to recover corrupted DB |
+| F10.2.02 | `checkDatabaseIntegrity()` | `check_database_integrity` | Runs SQLite integrity_check |
+| F10.2.03 | `checkForDataCorruption()` | `check_for_data_corruption` | Scans for data anomalies |
+| F10.2.04 | `optimizeDatabase()` | `optimize_database` | Runs VACUUM and REINDEX |
+| F10.2.05 | `rebuildIndexes()` | `rebuild_indexes` | Drops and recreates indices |
+| F10.2.06 | `compactDatabase()` | `compact_database` | Runs VACUUM to reduce size |
+| F10.2.07 | `validateDataIntegrity()` | `validate_data_integrity` | Checks foreign key relationships |
+| F10.2.08 | `archiveOldData()` | `archive_old_data` | Moves historical data to archive |
+| F10.2.09 | `monitorDatabasePerformance()` | `monitor_database_performance` | Tracks query execution times |
+| F10.3.01 | `handleAuthenticationError()` | `handle_authentication_error` | Centralizes auth error handling |
+| F10.3.02 | `handleAuthorizationError()` | `handle_authorization_error` | Handles permission denied errors |
+| F10.3.03 | `cleanupAbandonedSessions()` | `cleanup_abandoned_sessions` | Removes expired session records |
+| F10.3.04 | `cleanupExpiredLogins()` | `cleanup_expired_logins` | Removes old login attempt records |
+| F10.3.05 | `wipeTemporaryFiles()` | `wipe_temporary_files` | Deletes temp files |
+| F10.3.06 | `retryFailedOperation(op, max)` | `retry_failed_operation` | Generic retry wrapper |
+| F10.3.07 | `handleNetworkError(error)` | `handle_network_error` | Handles offline scenarios |
+| F10.3.08 | `queueNotification(msg, priority)` | `queue_notification` | Queues multiple notifications |
+
+### Usage Example
+
+```typescript
+// Call via Tauri invoke - executes in Rust
+import { invoke } from '@tauri-apps/api/tauri';
+
+const products = await invoke('get_products', { filters: {} });
+const sale = await invoke('complete_sale', { items, userId });
+await invoke('backup_database', { destination: '/backups' });
+```
+
+---
+
+## 🟪 Cross-Layer Functions (IPC Bridge)
+
+**Total: 46 functions** - TypeScript orchestrates, Rust executes
+
+These functions coordinate between layers. TypeScript initiates the action, Rust performs the heavy lifting.
+
+### Input Sanitization (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F0.2.01 | `sanitizeInput(value)` | 🟦 TS validates input → 🟧 Rust sanitizes for DB → 🟦 TS receives safe string |
+
+### Error Handling (3 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F0.4.01 | `handleDatabaseError(error)` | 🟦 TS catches exception → 🟧 Rust logs to file → 🟦 TS displays user message |
+| F0.4.02 | `rollbackOnError(transaction)` | 🟦 TS detects error → 🟧 Rust rolls back transaction → 🟦 TS confirms rollback |
+| F0.4.04 | `logErrorToFile(error)` | 🟦 TS captures error → 🟧 Rust writes to logs/error.log → 🟦 TS continues |
+
+### Authentication (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F1.2.03 | `authenticateUser(username, password)` | 🟦 TS sends credentials → 🟧 Rust validates hash → 🟦 TS stores session token |
+
+### Product Validation (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F2.1.06 | `validateProductData()` | 🟦 TS validates form → 🟧 Rust checks barcode uniqueness → 🟦 TS shows result |
+
+### Stock Checks (5 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F2.3.01 | `isLowStock(productId)` | 🟦 TS requests check → 🟧 Rust compares stock vs threshold → 🟦 TS displays alert |
+| F2.3.02 | `getLowStockProducts()` | 🟦 TS requests list → 🟧 Rust queries all low stock → 🟦 TS renders dashboard |
+| F2.3.03 | `generateLowStockAlert()` | 🟧 Rust detects low stock after sale → 🟦 TS shows notification |
+| F2.3.05 | `getMinimumThreshold(productId)` | 🟦 TS requests threshold → 🟧 Rust returns product/global setting → 🟦 TS uses value |
+| F2.3.06 | `getReorderPoint(productId)` | 🟦 TS requests suggestion → 🟧 Rust calculates based on sales → 🟦 TS displays |
+
+### Expiry Checks (2 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F2.4.04 | `trackExpiryDates()` | 🟧 Rust scans all products daily → 🟧 Rust flags expiring items → 🟦 TS displays warnings |
+| F2.4.05 | `isExpiringSoon(productId)` | 🟦 TS requests check → 🟧 Rust checks expiry date → 🟦 TS shows warning if < 30 days |
+
+### Barcode Lookup (4 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F3.1.01 | `searchByBarcode(barcode)` | 🟦 TS receives scan → 🟧 Rust queries product → 🟦 TS adds to cart |
+| F3.1.02 | `searchByName(query)` | 🟦 TS gets user input → 🟧 Rust searches products → 🟦 TS displays results |
+| F3.1.03 | `getProduct(productId)` | 🟦 TS requests details → 🟧 Rust fetches from DB → 🟦 TS displays in cart |
+| F3.1.04 | `validateBarcode(barcode)` | 🟦 TS receives input → 🟧 Rust validates format → 🟦 TS proceeds or shows error |
+
+### Stock Validation (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F3.2.08 | `validateStockAvailability(id, qty)` | 🟦 TS requests validation → 🟧 Rust checks stock → 🟦 TS blocks checkout if unavailable |
+
+### Checkout (2 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F3.3.03 | `validatePayment(amount)` | 🟦 TS sends payment → 🟧 Rust verifies amount ≥ total → 🟦 TS proceeds or blocks |
+| F3.3.05 | `finalizeCheckout()` | 🟦 TS orchestrates → 🟧 Rust processes sale + deducts stock → 🟦 TS shows receipt |
+
+### Daily Summary (2 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F3.5.01 | `getDailySalesSummary(userId?)` | 🟦 TS requests summary → 🟧 Rust aggregates today's sales → 🟦 TS displays metrics |
+| F3.5.02 | `getDailyRevenue()` | 🟦 TS requests revenue → 🟧 Rust sums completed sales → 🟦 TS shows total |
+
+### Receipt Print (4 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F4.2.01 | `generateReceipt(sale)` | 🟦 TS passes sale data → 🟧 Rust formats receipt → 🟦 TS receives receipt object |
+| F4.2.02 | `generateReceiptContent(sale)` | 🟦 TS requests content → 🟧 Rust builds text → 🟦 TS displays preview |
+| F4.2.03 | `printReceipt(sale)` | 🟦 TS triggers print → 🟧 Rust sends to printer → 🟦 TS shows status |
+| F4.2.08 | `verifyPrinterConnection()` | 🟦 TS checks before print → 🟧 Rust polls printer → 🟦 TS proceeds or warns |
+
+### Printer Errors (3 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F4.1.09 | `handlePrinterOfflineError()` | 🟧 Rust detects offline → 🟦 TS displays error → 🟦 TS offers retry |
+| F4.1.10 | `calibratePrinter()` | 🟦 TS initiates calibration → 🟧 Rust runs routine → 🟦 TS shows progress |
+| F4.2.09 | `handlePrinterError(error)` | 🟧 Rust detects failure → 🟦 TS shows specific error → 🟦 TS offers reprint |
+
+### Scanner Input (4 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F5.2.01 | `handleScannerInput(barcode)` | Hardware → 🟧 Rust captures → 🟦 TS adds to cart |
+| F5.1.03 | `testScanner()` | 🟦 TS prompts scan → Hardware → 🟧 Rust validates → 🟦 TS shows result |
+| F5.1.04 | `testScannerConnection()` | 🟦 TS requests check → 🟧 Rust checks HID device → 🟦 TS displays status |
+| F5.2.04 | `handleScannerOfflineError()` | 🟧 Rust detects disconnect → 🟦 TS shows warning → 🟦 TS shows reconnection steps |
+
+### Audit Display (3 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F7.1.02 | `getAuditLogs(filters?)` | 🟦 TS sends filters → 🟧 Rust queries logs → 🟦 TS renders table |
+| F7.2.01 | `filterAuditLogsByDateRange(start, end)` | 🟦 TS selects dates → 🟧 Rust filters → 🟦 TS updates display |
+| F7.2.02 | `filterAuditLogsByAction(type)` | 🟦 TS selects action → 🟧 Rust filters → 🟦 TS updates display |
+
+### Settings UI (3 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F8.1.04 | `getDefaultThreshold()` | 🟦 TS requests setting → 🟧 Rust returns value → 🟦 TS populates form |
+| F8.1.07 | `enableDisableFeature(name, enabled)` | 🟦 TS toggles switch → 🟧 Rust persists → 🟦 TS updates UI |
+| F8.2.03 | `validateStoreProfile()` | 🟦 TS validates form → 🟧 Rust checks required fields → 🟦 TS shows errors |
+
+### Backup UI (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F9.1.04 | `selectBackupDestination()` | 🟦 TS opens folder picker → User selects → 🟧 Rust validates permissions → 🟦 TS receives path |
+
+### Import (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F9.2.02 | `importDatabaseFromUSB()` | 🟦 TS shows file picker → User selects → 🟧 Rust imports → 🟦 TS restarts app |
+
+### System Report (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F10.1.08 | `generateSystemReport()` | 🟦 TS requests report → 🟧 Rust gathers diagnostics → 🟦 TS formats & downloads |
+
+### Error Recovery (2 functions)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F10.3.06 | `retryFailedOperation(op, max)` | 🟦 TS catches error → 🟧 Rust retries with backoff → 🟦 TS shows result |
+| F10.3.07 | `handleNetworkError(error)` | 🟦 TS detects offline → 🟧 Rust queues operations → 🟦 TS shows offline indicator |
+
+### Temp Cleanup (1 function)
+
+| ID | Function | Data Flow |
+|:---|:---------|:----------|
+| F10.3.05 | `wipeTemporaryFiles()` | 🟦 TS triggers on shutdown → 🟧 Rust deletes temp files → App closes |
+
+### Usage Example
+
+```typescript
+// Cross-layer: TypeScript orchestrates, Rust executes
+async function finalizeCheckout() {
+  // 1. TS validates cart locally
+  const validation = validateCart();  // 🟦 Frontend
+  if (!validation.valid) return;
+
+  // 2. Rust checks stock availability
+  const available = await invoke('validate_stock_availability', { items });  // 🟧 Backend
+  if (!available) { showError("Stock unavailable"); return; }
+
+  // 3. Rust processes sale
+  const sale = await invoke('complete_sale', { items, userId });  // 🟧 Backend
+
+  // 4. Rust prints receipt
+  await invoke('print_receipt', { sale });  // 🟧 Backend
+
+  // 5. TS shows success
+  showSuccess("Sale completed!");  // 🟦 Frontend
+  clearCart();  // 🟦 Frontend
+}
+```
 
 ---
 
