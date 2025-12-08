@@ -20,6 +20,7 @@ This directory contains the full set of project documentation for the Pharmacy P
 ### 03 - Development Technical specifications and implementation details
 
 - [System Architecture](./03-development-phase/technical-specifications/system-architecture/SYSTEM-ARCHITECTURE.md) - Technical design overview (MDDA)
+- [Function Catalog](./03-development-phase/technical-specifications/function-catalog/FUNCTION-CATALOG.md) - Complete function reference by development phase (272 functions)
 - Entity Relationship Diagram - Database structure _(Pending)_
 - UI Wireframes - Interface mockups _(Pending)_
 - [Test Plan](./03-development-phase/technical-specifications/test-plan/TEST-PLAN.md) - Testing strategy and cases (IEEE 829 compliant)
