@@ -56,6 +56,30 @@
 | Done | Completed and tested |
 | Blocked | Waiting on dependency |
 
+### Tauri Command Naming Convention
+
+All functions that interact with the Rust backend use Tauri's IPC invoke system. The naming convention is:
+
+| Layer | Convention | Example |
+|:------|:-----------|:--------|
+| **TypeScript (Frontend)** | camelCase | `createProduct()`, `getUser()`, `searchByBarcode()` |
+| **Rust (Backend Command)** | snake_case | `create_product`, `get_user`, `search_by_barcode` |
+
+**Conversion Rule:** `camelCase` → `snake_case`
+- `createProduct()` → invoke `create_product`
+- `getUserById(id)` → invoke `get_user_by_id`
+- `validateStockAvailability()` → invoke `validate_stock_availability`
+
+**Frontend-Only Functions** (no Tauri command):
+- UI helpers: `formatCurrency()`, `formatDate()`, `showError()`
+- Validation: `isValidBarcode()`, `isValidPrice()`, `isRequired()`
+- State management: `getCart()`, `clearCart()`, `addToCart()`
+
+**Backend Commands** (Rust `#[tauri::command]`):
+- Database operations: `get_products`, `create_sale`, `update_stock`
+- Hardware: `detect_printers`, `print_receipt`, `detect_barcode_scanner`
+- System: `backup_database`, `restore_backup`, `get_system_status`
+
 ---
 
 ## Phase 0: Project Setup & Foundation

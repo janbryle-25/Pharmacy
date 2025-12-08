@@ -1,6 +1,6 @@
 # PROJECT CLOSURE REPORT – PHARMACY POS & INVENTORY SYSTEM
 
-> **NOTE:** This is a SAMPLE TEMPLATE. Update this document with actual project data upon project completion.
+> **NOTE:** This is a TEMPLATE FOR PROJECT COMPLETION. Update all fields with actual project data upon project closure.
 
 **Project Name:** Pharmacy POS System
 **Version:** 1.0
@@ -75,6 +75,19 @@
 |------|------|-----------|------|
 | Project Manager | | | |
 | Pharmacy Owner | | | |
+
+---
+
+---
+
+## 7. Related Documents
+
+| Document | Purpose |
+|----------|---------|
+| [Deliverables Checklist](./DELIVERABLES-CHECKLIST.md) | Verify all deliverables completed |
+| [Project Charter](../../01-initiation-phase/project-charter/PROJECT-CHARTER.md) | Original project objectives |
+| [Risk Register](../../02-planning-phase/risk-register/RISK-REGISTER.md) | Risk outcomes review |
+| [Handover Document](./HANDOVER-DOCUMENT.md) | Operational handover details |
 
 ---
 

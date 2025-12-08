@@ -1025,6 +1025,40 @@ pharmacy-pos/
 | Database Operations | 90% |
 | Utilities | 80% |
 
+### 9.3 Function ID Traceability Matrix
+
+This matrix maps Function Catalog IDs (see [FUNCTION-CATALOG.md](../function-catalog/FUNCTION-CATALOG.md)) to test requirements.
+
+| Phase | Function Range | Functions | Test Coverage | Priority |
+|:-----:|:---------------|:---------:|:--------------|:--------:|
+| **0** | F0.1.01 - F0.4.05 | 30 | Unit: All DB functions, Integration: Connection pool | Critical |
+| **1** | F1.1.01 - F1.5.15 | 46 | Unit: Hash/validation, Integration: Auth flow, E2E: Login, Security: SEC-001 to SEC-007 | Critical |
+| **2** | F2.1.01 - F2.4.09 | 33 | Unit: Stock calculations, Integration: CRUD + alerts, E2E: Inventory mgmt | Critical |
+| **3** | F3.1.01 - F3.5.02 | 29 | Unit: Cart/totals, Integration: Checkout flow, E2E: E2E-001, Performance: Cart ops | Critical |
+| **4** | F4.1.01 - F4.2.09 | 19 | Integration: Printer detection, E2E: Receipt print | High |
+| **5** | F5.1.01 - F5.2.04 | 10 | Integration: Scanner input handling | High |
+| **6** | F6.1.01 - F6.4.07 | 28 | Unit: Calculations, Integration: Report queries, E2E: E2E-003, Performance: Report gen | High |
+| **7** | F7.1.01 - F7.3.05 | 14 | Unit: Formatting, Integration: Audit write/read | High |
+| **8** | F8.1.01 - F8.3.03 | 15 | Unit: Validation, Integration: Settings CRUD, E2E: E2E-006 | High |
+| **9** | F9.1.01 - F9.4.06 | 18 | Integration: Backup/restore, E2E: E2E-005, Security: SEC-011 to SEC-013 | Critical |
+| **10** | F10.1.01 - F10.3.13 | 30 | Unit: Utilities, Integration: DB maintenance, Stress: ST-001 to ST-007 | Medium |
+
+**Key Function-to-Test Mappings:**
+
+| Function ID | Function Name | Primary Test | Test Reference |
+|:------------|:--------------|:-------------|:---------------|
+| F1.1.01 | `hashPassword()` | Security | SEC-001 |
+| F1.2.05 | `lockAccountAfterFailedAttempts()` | Security | SEC-002 |
+| F1.3.07 | `isSessionExpired()` | Security | SEC-003 |
+| F1.5.03 | `hasPermission()` | Security | SEC-007 |
+| F0.2.01 | `sanitizeInput()` | Security | SEC-008 |
+| F3.2.01 | `addToCart()` | E2E | E2E-001 |
+| F3.3.05 | `finalizeCheckout()` | E2E | E2E-001 |
+| F3.4.01-05 | Session Recovery | E2E | E2E-007 |
+| F6.1.01 | `getDailySales()` | E2E | E2E-003 |
+| F9.1.02 | `backupDatabase()` | E2E | E2E-005 |
+| F9.2.01 | `restoreBackup()` | E2E | E2E-005 |
+
 ---
 
 ## 10. Risk Management

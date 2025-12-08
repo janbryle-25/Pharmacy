@@ -31,9 +31,9 @@ This directory contains the full set of project documentation for the Pharmacy P
 
 ### 05 - Closing Formally closes the project and hands over deliverables
 
-- [Project Closure Report](./05-closing-phase/project-closure-report/PROJECT-CLOSURE-REPORT.md) - Lessons learned and formal closure _(Sample Template)_
-- [Deliverables Checklist](./05-closing-phase/deliverables-checklist/DELIVERABLES-CHECKLIST.md) - Confirmation of all deliverables _(Sample Template)_
-- [Handover Document](./05-closing-phase/handover-document/HANDOVER-DOCUMENT.md) - Handover guide for pharmacy staff _(Sample Template)_
+- [Project Closure Report](./05-closing-phase/project-closure-report/PROJECT-CLOSURE-REPORT.md) - Lessons learned and formal closure _(Template - Complete upon project completion)_
+- [Deliverables Checklist](./05-closing-phase/deliverables-checklist/DELIVERABLES-CHECKLIST.md) - Confirmation of all deliverables _(In Progress - Update as deliverables complete)_
+- [Handover Document](./05-closing-phase/handover-document/HANDOVER-DOCUMENT.md) - Handover guide for pharmacy staff _(Template - Complete upon deployment)_
 
 ---
 

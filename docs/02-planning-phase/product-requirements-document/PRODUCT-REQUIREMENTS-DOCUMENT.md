@@ -34,7 +34,7 @@ The Pharmacy POS System is designed to streamline pharmacy operations by providi
 - Offline desktop application for Windows 10/11
 - POS module with barcode scanning, pricing, and receipt printing (USB thermal printer)
 - Inventory module with stock tracking, low-stock alerts, expiry management
-- User accounts: Admin, Cashier/Pharmacist
+- User accounts: Admin, Pharmacist, Cashier (separate roles with distinct permissions)
 - Local SQLite database storage
 - Reporting module: sales reports, inventory reports, audit logs
 - Backup and restore functionality (USB export/import, auto-backup)
@@ -51,6 +51,7 @@ The Pharmacy POS System is designed to streamline pharmacy operations by providi
 - No supplier management beyond basic fields
 - No loyalty points
 - No multi-branch support
+- No data archival procedures (not in scope for v1.0 - manual database maintenance recommended for large datasets)
 
 ---
 
@@ -146,15 +147,26 @@ The Pharmacy POS System is designed to streamline pharmacy operations by providi
 - Full access to all modules
 - Can adjust stock
 - Can delete items
-- Can see reports
+- Can see all reports
+- User management and settings access
+- Backup and restore operations
 
-**Cashier / Pharmacist:**
+**Pharmacist:**
+
+- POS operations
+- Inventory view and basic stock adjustments
+- All sales reports access
+- Cannot delete records
+- Cannot manage users or settings
+- Cannot backup/restore
+
+**Cashier:**
 
 - POS operations only
-- Can view inventory (read-only)
-- Can view daily sales summary (own transactions)
-- Cannot delete inventory
+- View inventory (read-only)
+- View own daily sales summary only
 - Cannot adjust stock
+- Cannot delete records
 - Cannot access full reports or audit logs
 
 #### 4.4.2 Authentication
@@ -182,11 +194,18 @@ The Pharmacy POS System is designed to streamline pharmacy operations by providi
 - Minimum stock threshold setting
 - Printer selection
 
-### 4.6 Hardware Integration
+### 4.6 Hardware Integration (Required)
 
-- USB thermal receipt printer support
-- Barcode scanner support
-- Verify compatibility pre-deployment
+**Mandatory Hardware:**
+
+- USB thermal receipt printer (ESC/POS protocol) - **REQUIRED**
+- USB barcode scanner (HID keyboard wedge mode) - **REQUIRED**
+
+**Pre-deployment Verification:**
+
+- Verify printer connectivity and ESC/POS compatibility
+- Verify scanner input capture and barcode format support
+- System will display error and block operations if hardware not detected
 
 ---
 

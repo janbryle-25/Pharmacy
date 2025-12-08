@@ -13,7 +13,7 @@ This WBS outlines all major deliverables and tasks for the Pharmacy POS & Invent
 
 **Objective:** Formally authorize the project, define high-level objectives, and identify stakeholders.
 
-- [ ] **1.1 Develop Project Charter**
+- [x] **1.1 Develop Project Charter**
 
   - [✅] Define project purpose, objectives, high-level scope, and key stakeholders
   - [ ] Obtain approval from Pharmacy Owner and Project Manager
@@ -92,7 +92,7 @@ This WBS outlines all major deliverables and tasks for the Pharmacy POS & Invent
   - [ ] **3.3.1 POS Module Coding & Unit Testing**
   - [ ] **3.3.2 Inventory Module Coding & Unit Testing**
   - [ ] **3.3.3 Reporting Module** – Sales reports, Inventory reports, Audit logs
-  - [ ] **3.3.4 User Management Module** – Authentication, Roles (Admin, Cashier/Pharmacist)
+  - [ ] **3.3.4 User Management Module** – Authentication, Roles (Admin, Pharmacist, Cashier)
   - [ ] **3.3.5 System Management Module** – Settings, Backup/Restore
   - [ ] **3.3.6 Implement Security Features** – Password hashing, data protection
   - [ ] **3.3.7 Hardware Integration** – Printers, Barcode Scanners

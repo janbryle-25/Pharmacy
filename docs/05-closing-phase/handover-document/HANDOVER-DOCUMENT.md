@@ -1,6 +1,6 @@
 # HANDOVER DOCUMENT – PHARMACY POS & INVENTORY SYSTEM
 
-> **NOTE:** This is a SAMPLE TEMPLATE. Update this document with actual system details and credentials upon project handover.
+> **NOTE:** Complete all [bracketed] fields with actual system details before handover. Fields marked with brackets require site-specific configuration data.
 
 **Project Name:** Pharmacy POS System
 **Version:** 1.0
@@ -15,7 +15,7 @@ The Pharmacy POS & Inventory System provides:
 - Point of Sale (POS) transaction processing
 - Inventory management and stock tracking
 - Sales and inventory reporting (with audit logs)
-- User management (authentication, Admin and Cashier/Pharmacist roles)
+- User management (authentication, Admin, Pharmacist, and Cashier roles)
 - System management (settings, backup/restore)
 - Hardware integration (printers, barcode scanners)
 
@@ -27,8 +27,9 @@ The Pharmacy POS & Inventory System provides:
 
 | Role | Username | Default Password | Notes |
 |------|----------|------------------|-------|
-| Admin | [admin] | [Change on first login] | Full system access |
-| Cashier/Pharmacist | [cashier] | [Change on first login] | POS operations, view inventory |
+| Admin | [admin] | [Change on first login] | Full system access, user management, backup |
+| Pharmacist | [pharmacist] | [Change on first login] | POS, inventory adjustments, all reports |
+| Cashier | [cashier] | [Change on first login] | POS only, view inventory, own sales summary |
 
 > **IMPORTANT:** Change all default passwords immediately after handover.
 
@@ -38,11 +39,18 @@ The Pharmacy POS & Inventory System provides:
 
 ### 3.1 Hardware Setup
 
+> **IMPORTANT:** Both receipt printer and barcode scanner are **REQUIRED** hardware. The system will display an error and block POS operations if either device is not detected. Ensure both devices are connected and powered on before starting operations.
+
 | Device | Location | Configuration |
 |--------|----------|---------------|
 | POS Terminal | [Counter] | [IP/Settings] |
-| Receipt Printer | [Counter] | [Model/Port] |
-| Barcode Scanner | [Counter] | [Model/Settings] |
+| Receipt Printer | [Counter] | [Model/Port] - Must support ESC/POS protocol |
+| Barcode Scanner | [Counter] | [Model/Settings] - USB HID keyboard mode |
+
+**Hardware Detection:**
+- Hardware is automatically detected on application startup
+- Use **Settings → Test Printer** and **Settings → Test Scanner** to manually verify connectivity
+- If hardware is disconnected during operation, reconnect and restart the application
 
 ### 3.2 Software Configuration
 
@@ -74,10 +82,58 @@ The Pharmacy POS & Inventory System provides:
 
 | Issue | Possible Cause | Solution |
 |-------|----------------|----------|
-| Printer not working | Connection issue | Check USB/network connection |
-| Scanner not reading | Dirty lens | Clean scanner lens |
-| System slow | Database size | Contact support for optimization |
-| Login failed | Wrong credentials | Use password reset or contact admin |
+| Printer not working | Connection issue | Check USB connection, verify printer is set as default, restart printer |
+| Scanner not reading | Dirty lens / connection | Clean scanner lens, reconnect USB, test with manual barcode entry |
+| System slow | Database size | Run database maintenance (Admin → Settings → Maintenance) |
+| Login failed | Wrong credentials | Use password reset (Admin only) or contact admin |
+| App won't start | Antivirus blocking | Add app to antivirus whitelist, run as Administrator |
+| Receipt not printing | ESC/POS issue | Check printer supports ESC/POS protocol, verify paper roll |
+
+---
+
+## 5.1 Session Recovery (After Crash or Power Loss)
+
+The system automatically saves your cart every few seconds. If the application closes unexpectedly (power outage, crash, accidental close):
+
+### What Happens
+1. **On restart:** A recovery dialog will appear showing your previous cart
+2. **You can choose:**
+   - **"Restore Session"** - Resume where you left off with all cart items
+   - **"Start Fresh"** - Discard the old cart and start a new session
+
+### Recovery Dialog
+```
+┌────────────────────────────────────────────────────────┐
+│   Session Recovery Available                            │
+│                                                        │
+│   Your previous session was interrupted.               │
+│   Cart contained: 5 items (₱1,234.50)                  │
+│                                                        │
+│   [Restore Session]     [Start Fresh]                  │
+└────────────────────────────────────────────────────────┘
+```
+
+### Important Notes
+- Sessions are saved per user - each user only sees their own recovery
+- Recovery data is automatically deleted after 24 hours
+- Completed sales are never lost (saved to database immediately)
+
+---
+
+## 5.2 Offline Operation
+
+This system is designed to work **completely offline**. No internet connection is required.
+
+| Feature | Offline Status |
+|---------|---------------|
+| Sales / POS | ✓ Full functionality |
+| Inventory | ✓ Full functionality |
+| Reports | ✓ Full functionality |
+| Printing | ✓ Full functionality |
+| Backup to USB | ✓ Full functionality |
+| Internet Required | ✗ Never needed |
+
+**Important:** The system will never wait for an internet connection or display "no network" errors.
 
 ---
 
@@ -98,6 +154,17 @@ The Pharmacy POS & Inventory System provides:
 | User Manual | [Path/Link] | Day-to-day operations |
 | Technical Guide | [Path/Link] | System administration |
 | Training Materials | [Path/Link] | Staff training |
+
+---
+
+## 7.5 Related Documents
+
+| Document | Location | Purpose |
+|----------|----------|---------|
+| Deployment Plan | [DEPLOYMENT-PLAN.md](../04-deployment-phase/deployment-plan/DEPLOYMENT-PLAN.md) | Installation procedures |
+| System Architecture | [SYSTEM-ARCHITECTURE.md](../03-development-phase/technical-specifications/system-architecture/SYSTEM-ARCHITECTURE.md) | Technical reference |
+| Test Plan | [TEST-PLAN.md](../03-development-phase/technical-specifications/test-plan/TEST-PLAN.md) | Test procedures |
+| Risk Register | [RISK-REGISTER.md](../02-planning-phase/risk-register/RISK-REGISTER.md) | Risk mitigations |
 
 ---
 

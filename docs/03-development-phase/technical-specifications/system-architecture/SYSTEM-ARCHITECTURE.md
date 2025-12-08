@@ -76,6 +76,7 @@ MDDA (Minimal Domain Desktop Architecture) is a deliberately simple architecture
 | Cash-only | No payment gateway integration |
 | Single-branch | No multi-tenant, no data isolation |
 | Windows-only | Target Windows 10/11 |
+| Hardware-required | USB thermal printer (ESC/POS) and barcode scanner are mandatory |
 
 ### 1.5 Out of Scope (Hard Boundaries)
 
@@ -166,12 +167,19 @@ These features are **architecturally excluded**:
 
 ### 3.3 Performance Guarantees
 
-| Metric | Target | Mechanism |
-|--------|--------|-----------|
-| Startup time | < 3 seconds | Tauri (no Chromium bundle) |
-| Item lookup | < 100ms | SQLite indexed queries |
-| Network failures | Zero | Offline-first (no network) |
-| Data consistency | 100% | ACID transactions |
+| Metric | Target | Critical Threshold | Mechanism |
+|--------|--------|-------------------|-----------|
+| Application startup | < 3 seconds | < 5 seconds | Tauri (no Chromium bundle) |
+| Product search (10K products) | < 100ms | < 500ms | SQLite indexed queries |
+| Add item to cart | < 50ms | < 200ms | Zustand in-memory state |
+| Complete sale transaction | < 500ms | < 1 second | Optimized SQL transaction |
+| Generate daily report | < 2 seconds | < 5 seconds | Indexed date queries |
+| Generate monthly report | < 5 seconds | < 10 seconds | Aggregation queries |
+| Single database query | < 50ms | < 200ms | Proper indexing |
+| Receipt generation | < 500ms | < 1 second | Template rendering |
+| Receipt printing | < 3 seconds | < 5 seconds | ESC/POS protocol |
+| Network failures | Zero | Zero | Offline-first (no network) |
+| Data consistency | 100% | 100% | ACID transactions |
 
 ### 3.4 Security Model
 
@@ -192,11 +200,33 @@ These features are **architecturally excluded**:
 | Role | Permissions |
 |------|-------------|
 | **Admin** | Full access: all modules, stock adjustment, delete items, all reports, user management, settings, backup |
-| **Cashier/Pharmacist** | POS operations, view-only inventory, own daily sales summary |
+| **Pharmacist** | POS operations, inventory view + basic adjustments, all sales reports, prescription validation (future) |
+| **Cashier** | POS operations only, view-only inventory, own daily sales summary only |
 
 **Role Assignments:**
 - Admin: Pharmacy owner, manager
-- Cashier/Pharmacist: Daily POS operators
+- Pharmacist: Licensed pharmacist staff (higher trust than cashier)
+- Cashier: Daily POS operators (limited permissions)
+
+**Permission Matrix:**
+
+| Feature | Admin | Pharmacist | Cashier |
+|---------|:-----:|:----------:|:-------:|
+| POS / Sales | ✓ | ✓ | ✓ |
+| View Inventory | ✓ | ✓ | ✓ (read-only) |
+| Stock Adjustments | ✓ | ✓ (limited) | ✗ |
+| Product CRUD | ✓ | ✓ | ✗ |
+| Delete Records | ✓ | ✗ | ✗ |
+| All Sales Reports | ✓ | ✓ | ✗ |
+| Own Sales Summary | ✓ | ✓ | ✓ |
+| User Management | ✓ | ✗ | ✗ |
+| System Settings | ✓ | ✗ | ✗ |
+| Backup/Restore | ✓ | ✗ | ✗ |
+| Audit Logs | ✓ | ✓ | ✗ |
+
+**Pharmacist Stock Adjustment Clarification:**
+- **Allowed:** Receive goods (increase stock), record damaged/expired items (decrease stock with reason)
+- **NOT Allowed:** Delete products, bulk adjustments without reason, modify adjustment history
 
 ---
 
@@ -591,6 +621,50 @@ All modules share the same entity definitions. No translation layers.
 | Backup | Copy single file |
 | Data integrity | Constraints, FKs |
 
+#### WAL Mode Configuration
+
+The database operates in **Write-Ahead Logging (WAL)** mode for improved concurrency and crash recovery:
+
+| Setting | Value | Purpose |
+|---------|-------|---------|
+| `PRAGMA journal_mode=WAL` | WAL | Faster writes, better crash recovery |
+| `PRAGMA busy_timeout=5000` | 5000ms | Wait up to 5 seconds for locks |
+| `PRAGMA foreign_keys=ON` | ON | Enforce referential integrity |
+
+**WAL Implications:**
+- **Backup:** Must include both `.db` and `.db-wal` files, OR checkpoint before backup (`PRAGMA wal_checkpoint(TRUNCATE)`)
+- **Performance:** Readers don't block writers; concurrent reads during writes
+- **Recovery:** Automatic recovery from WAL on startup; no manual intervention needed
+- **File structure:** Creates additional files: `pharmacy.db-wal` (write-ahead log) and `pharmacy.db-shm` (shared memory)
+
+#### Audit Logging Transaction Semantics
+
+Audit log writes are **synchronous within the same transaction** as the operation being audited:
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  AUDIT LOG TRANSACTION BOUNDARY                                          │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  BEGIN TRANSACTION;                                                     │
+│      INSERT INTO sales (...);           ← Business operation            │
+│      UPDATE products SET stock = ...;   ← Stock update                  │
+│      INSERT INTO audit_logs (...);      ← Audit entry (SAME TX)        │
+│  COMMIT;                                                                │
+│                                                                         │
+│  RESULT: Audit log and business operation are ATOMIC                    │
+│          - If sale commits, audit log commits                           │
+│          - If sale rolls back, audit log rolls back                     │
+│          - No orphaned audit entries, no missing entries                │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
+
+**Why synchronous audit logging?**
+- Offline system: No queue or message broker overhead
+- Compliance: Audit entries must never be lost
+- Simplicity: One transaction boundary, no eventual consistency
+
 ### Pillar 7: Command-Based Backend
 
 ```
@@ -614,6 +688,39 @@ All modules share the same entity definitions. No translation layers.
 | UI State | Zustand stores | Cart, Modals |
 | Form State | React local state | Input values |
 | Derived State | Computed in components | Totals |
+
+#### State Ownership Clarification
+
+**Cart State:** Lives in **Zustand** (UI state) as source-of-truth during operation. SQLite `sessions` table provides **crash recovery persistence only** via debounced writes. The cart is NOT queried from SQLite during normal operation — only on app restart to check for abandoned sessions.
+
+```
+┌─────────────────────────────────────────────────────────────────────────┐
+│  CART STATE OWNERSHIP                                                    │
+├─────────────────────────────────────────────────────────────────────────┤
+│                                                                         │
+│  SOURCE OF TRUTH (Runtime):     Zustand cartStore                       │
+│  PERSISTENCE (Recovery):        SQLite sessions table                   │
+│                                                                         │
+│  Normal Operation:                                                      │
+│  ┌──────────┐                                                           │
+│  │ cartStore │ ◄──── All reads/writes during POS session               │
+│  └──────────┘                                                           │
+│       │                                                                 │
+│       │ Debounced (500ms)                                               │
+│       ▼                                                                 │
+│  ┌──────────┐                                                           │
+│  │ sessions │ ◄──── Background persistence for crash recovery          │
+│  │ (SQLite) │                                                           │
+│  └──────────┘                                                           │
+│                                                                         │
+│  App Restart:                                                           │
+│  ┌──────────┐      ┌──────────┐      ┌──────────┐                       │
+│  │ sessions │ ───► │ Recovery │ ───► │ cartStore │                      │
+│  │ (SQLite) │      │ Dialog   │      │          │                       │
+│  └──────────┘      └──────────┘      └──────────┘                       │
+│                                                                         │
+└─────────────────────────────────────────────────────────────────────────┘
+```
 
 ---
 

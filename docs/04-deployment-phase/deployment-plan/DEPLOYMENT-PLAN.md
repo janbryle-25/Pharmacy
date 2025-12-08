@@ -104,7 +104,7 @@ This document outlines the installation, setup, and deployment procedures for th
 | Step | Action                                       |
 | ---- | -------------------------------------------- |
 | 1    | Create Admin account (replace default)       |
-| 2    | Create Cashier/Pharmacist accounts           |
+| 2    | Create Pharmacist account and Cashier account (separate roles) |
 | 3    | Test each account login                      |
 
 ### 6.3 Product Data Entry
@@ -137,16 +137,28 @@ flowchart TD
 
 ## 8. Go-Live Checklist
 
-| #   | Task                         | Status |
-| --- | ---------------------------- | ------ |
-| 1   | Admin password changed       | ☐      |
-| 2   | All users created            | ☐      |
-| 3   | Products entered             | ☐      |
-| 4   | Barcode scanner tested       | ☐      |
-| 5   | Receipt printer tested       | ☐      |
-| 6   | Sample transaction completed | ☐      |
-| 7   | Backup procedure tested      | ☐      |
-| 8   | Staff trained                | ☐      |
+| #   | Task                                    | Status | Mandatory |
+| --- | --------------------------------------- | ------ | :-------: |
+| 1   | Admin password changed                  | ☐      | ✓ |
+| 2   | All users created (Admin, Pharmacist, Cashier roles) | ☐ | ✓ |
+| 3   | Products entered                        | ☐      | ✓ |
+| 4   | **Barcode scanner detected and tested** | ☐      | ✓ REQUIRED |
+| 5   | **Receipt printer detected and tested** | ☐      | ✓ REQUIRED |
+| 6   | ESC/POS test page printed successfully  | ☐      | ✓ REQUIRED |
+| 7   | Sample transaction completed            | ☐      | ✓ |
+| 8   | **Session recovery tested** (add items to cart, force-close app, verify recovery dialog on restart) - See TEST-PLAN.md E2E-007 | ☐ | ✓ |
+| 9   | **Offline operation verified** (disconnect network, complete sale) | ☐ | ✓ |
+| 10  | Backup procedure tested (export to USB) | ☐      | ✓ |
+| 11  | Restore procedure tested                | ☐      | ✓ |
+| 12  | Role-based permissions verified (test Cashier cannot access admin features) | ☐ | ✓ |
+| 13  | Login lockout tested (5 failed attempts) | ☐     | ○ |
+| 14  | Low stock alert triggered correctly     | ☐      | ○ |
+| 15  | Expiry warning displayed correctly      | ☐      | ○ |
+| 16  | Daily sales report generated            | ☐      | ✓ |
+| 17  | CSV export tested                       | ☐      | ✓ |
+| 18  | Staff trained                           | ☐      | ✓ |
+
+**Legend:** ✓ = Mandatory for go-live, ○ = Recommended
 
 ---
 
@@ -199,3 +211,15 @@ If critical issues occur after deployment:
 | Developer         | [Developer contact] |
 | Hardware Supplier | [Vendor contact]    |
 | Project Manager   | [PM contact]        |
+
+---
+
+## 13. Related Documents
+
+| Document | Purpose | Location |
+|----------|---------|----------|
+| Product Requirements Document | Hardware integration requirements | [PRD Section 4.6](../../02-planning-phase/product-requirements-document/PRODUCT-REQUIREMENTS-DOCUMENT.md) |
+| System Architecture | Technical design and constraints | [SYSTEM-ARCHITECTURE.md](../../03-development-phase/technical-specifications/system-architecture/SYSTEM-ARCHITECTURE.md) |
+| Test Plan | Testing procedures and E2E scenarios | [TEST-PLAN.md](../../03-development-phase/technical-specifications/test-plan/TEST-PLAN.md) |
+| Handover Document | Operational procedures for staff | [HANDOVER-DOCUMENT.md](../../05-closing-phase/handover-document/HANDOVER-DOCUMENT.md) |
+| Risk Register | Risk mitigations to verify | [RISK-REGISTER.md](../../02-planning-phase/risk-register/RISK-REGISTER.md) |

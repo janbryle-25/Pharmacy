@@ -14,7 +14,7 @@
 | 1.1 | POS Module | Point of sale transaction processing | [ ] Pending | |
 | 1.2 | Inventory Module | Stock management and tracking | [ ] Pending | |
 | 1.3 | Reporting Module | Sales reports, inventory reports, audit logs | [ ] Pending | |
-| 1.4 | User Management Module | Authentication, roles (Admin, Cashier/Pharmacist) | [ ] Pending | |
+| 1.4 | User Management Module | Authentication, roles (Admin, Pharmacist, Cashier) | [ ] Pending | |
 | 1.5 | System Management Module | Settings, backup/restore, printer config | [ ] Pending | |
 | 1.6 | Offline Capability | System functions without internet | [ ] Pending | |
 
@@ -46,7 +46,7 @@
 | # | Deliverable | Description | Status | Sign-off |
 |---|-------------|-------------|--------|----------|
 | 4.1 | Admin Training | Full system administration training | [ ] Pending | |
-| 4.2 | Cashier/Pharmacist Training | POS operations and inventory viewing | [ ] Pending | |
+| 4.2 | Staff Training (Pharmacist and Cashier) | POS operations and inventory viewing | [ ] Pending | |
 
 ---
 
@@ -75,11 +75,12 @@
 | 6.7 | Risk Register | Risk identification and mitigation | [x] Complete | |
 | 6.8 | Communication Plan | Stakeholder communication strategy | [x] Complete | |
 | 6.9 | Project Schedule | Timeline with milestones | [ ] Pending | |
-| 6.10 | System Architecture | Technical design overview | [ ] Pending | |
-| 6.11 | Entity Relationship Diagram | Database structure | [ ] Pending | |
-| 6.12 | UI Wireframes | Interface mockups | [ ] Pending | |
-| 6.13 | Test Plan | Testing strategy and cases | [ ] Pending | |
-| 6.14 | Deployment Plan | Deployment procedures | [x] Complete | |
+| 6.10 | System Architecture | Technical design overview (MDDA architecture) | [x] Complete | |
+| 6.11 | Function Catalog | 272 functions across 11 phases | [x] Complete | |
+| 6.12 | Test Plan | Testing strategy and cases | [x] Complete | |
+| 6.13 | Entity Relationship Diagram | Database structure | [ ] Pending | |
+| 6.14 | UI Wireframes | Interface mockups | [ ] Pending | |
+| 6.15 | Deployment Plan | Deployment procedures | [x] Complete | |
 
 ---
 

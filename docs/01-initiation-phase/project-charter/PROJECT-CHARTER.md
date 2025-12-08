@@ -37,14 +37,14 @@ The system allows pharmacy staff to:
 **In Scope:**
 
 - Offline desktop application for Windows 10/11
-- POS Module with barcode scanning and receipt printing (USB thermal printer)
+- POS Module with barcode scanning and receipt printing (USB thermal printer - REQUIRED)
 - Inventory management module with stock tracking, low-stock alerts, and expiry management
 - Local SQLite database for data storage
 - Reporting module (daily/monthly sales, inventory reports, audit logs, CSV/PDF export)
-- User accounts: Admin, Cashier/Pharmacist roles
+- User accounts: Admin, Pharmacist, and Cashier roles (separate permissions)
 - User management with local authentication and password security
 - Backup and restore functionality (including scheduled auto-backup)
-- Integration with compatible barcode scanners and receipt printers
+- Integration with barcode scanner (REQUIRED) and receipt printer (REQUIRED)
 
 **Out of Scope:**
 
@@ -81,7 +81,7 @@ The system allows pharmacy staff to:
 - **POS Module:** Quick item lookup, barcode scanning, receipt printing, cart management, cash payment processing, change calculation
 - **Inventory Module:** Stock tracking, low stock alerts, manual adjustments (restock/damage/expired), expiry date management
 - **Reporting Module:** Daily/monthly sales reports, inventory reports, audit logs, CSV/PDF export
-- **User Management Module:** Admin and Cashier/Pharmacist roles, local authentication, password security
+- **User Management Module:** Admin, Pharmacist, and Cashier roles (separate permissions), local authentication, password security
 - **System Management Module:** Store settings, backup/restore, printer configuration
 
 ---
@@ -126,6 +126,7 @@ The system allows pharmacy staff to:
 - Must secure financial and inventory data
 - Must be simple for non-technical staff to use
 - Installation and setup must be feasible without advanced technical knowledge
+- Must have USB barcode scanner and thermal receipt printer connected (mandatory hardware)
 
 ---
 
