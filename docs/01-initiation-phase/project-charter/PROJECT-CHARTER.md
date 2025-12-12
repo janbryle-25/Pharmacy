@@ -57,7 +57,7 @@ The system allows pharmacy staff to:
 - No supplier management beyond basic fields
 - No loyalty points
 - No multi-branch support
-
+- Can't access Login and Logout time of employees 
 ---
 
 ## 4. Target Users
